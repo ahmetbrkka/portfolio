@@ -19,7 +19,6 @@
 }
 
 html {
-    scroll-behavior: smooth;
     overflow-x: hidden;
     width: 100%;
 }
@@ -118,7 +117,6 @@ body {
     line-height: var(--lh-loose);
     background: var(--bg-dark);
     color: var(--text-on-dark);
-    overflow-x: hidden;
     width: 100%;
     max-width: 100vw;
     min-height: 100vh;
@@ -446,37 +444,6 @@ strong, b {
 }
 
 /* ================================
-   PAGED - Phones show one screen-sized
-   page at a time (grouped by JS)
-   ================================ */
-:root.paged {
-    scroll-snap-type: y mandatory;
-}
-
-.paged .page {
-    display: block;
-    padding: 0;
-}
-
-/* Static viewport units so pages never resize while the mobile toolbar slides;
-   the extra bottom padding keeps content inside the area visible with the toolbar shown */
-.screen {
-    height: 100vh;
-    height: 100lvh;
-    padding: var(--space-4) var(--margin-page);
-    padding-bottom: calc(var(--space-4) + 100lvh - 100svh);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-}
-
-.screen ul {
-    list-style: none;
-}
-
-/* ================================
    PRINT STYLES
    ================================ */
 @media print {
@@ -517,6 +484,11 @@ strong, b {
 }
 
 @media (max-width: 900px) {
+    /* Content appears immediately, no entrance animation */
+    .page {
+        animation: none;
+    }
+
     .lists {
         grid-template-columns: 1fr;
     }

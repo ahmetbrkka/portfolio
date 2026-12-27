@@ -138,9 +138,6 @@ const CONFIG = {
   // Fit-to-one-screen only on full-size mouse-driven desktops; phones, tablets and
   // narrow windows scroll instead. Width must match the tablet breakpoint in styles.css.
   singleScreenQuery: "(min-width: 1200px) and (hover: hover) and (pointer: fine)",
-  // Phones: content is split into full-screen pages that snap one at a time.
-  // Width must match the single-column breakpoint in styles.css.
-  pagedQuery: "(max-width: 900px)",
   // Fit scale limits: below min text gets too small (page scrolls instead), above max it gets oversized
   minFitZoom: 0.7,
   maxFitZoom: 1.1,

@@ -150,101 +150,15 @@ function fitToViewport() {
   page.style.zoom = lo;
 }
 
-// Phones: group the content into screen-sized pages that snap one at a time.
-// Blocks are measured in the normal layout, then packed greedily; each section starts a new page.
-const outerHeight = el => {
-  const style = getComputedStyle(el);
-  return el.getBoundingClientRect().height + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
-};
-
-function screenCapacity(page) {
-  const probe = document.createElement('section');
-  probe.className = 'screen';
-  page.append(probe);
-  const style = getComputedStyle(probe);
-  const capacity = probe.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-  probe.remove();
-  return capacity;
-}
-
-// Splits consecutive heights into groups of at most `limit` (an item taller than the limit gets its own group)
-function groupByLimit(heights, limit) {
-  const groups = [];
-  let used = Infinity;
-  heights.forEach((height, i) => {
-    if (used + height > limit) {
-      groups.push([]);
-      used = 0;
-    }
-    groups[groups.length - 1].push(i);
-    used += height;
-  });
-  return groups;
-}
-
-// Fewest pages that fit, with the content spread as evenly as possible across them
-function balancedGroups(heights, capacity) {
-  const count = groupByLimit(heights, capacity).length;
-  let lo = 0;
-  let hi = Math.max(capacity, ...heights);
-  while (hi - lo > 1) {
-    const mid = (lo + hi) / 2;
-    if (groupByLimit(heights, mid).length <= count) hi = mid;
-    else lo = mid;
-  }
-  return groupByLimit(heights, hi);
-}
-
-function paginate() {
-  const paged = matchMedia(CONFIG.pagedQuery).matches;
-  document.documentElement.classList.toggle('paged', paged);
-  if (!paged) return;
-
-  const page = document.querySelector('.page');
-  const capacity = screenCapacity(page);
-  const screens = [[page.querySelector('.intro')]];
-
-  page.querySelectorAll('.list').forEach(list => {
-    const title = list.querySelector('.section-title');
-    const entries = [...list.querySelectorAll('.entry')];
-    const groups = balancedGroups(entries.map(outerHeight), capacity - outerHeight(title));
-    groups.forEach((indices, i) => {
-      // Continuation pages repeat the section title for context
-      const heading = i === 0 ? title : title.cloneNode(true);
-      if (i > 0) heading.setAttribute('aria-hidden', 'true');
-      const group = document.createElement('ul');
-      group.append(...indices.map(index => entries[index]));
-      screens.push([heading, group]);
-    });
-  });
-
-  page.replaceChildren(...screens.map(nodes => {
-    const screen = document.createElement('section');
-    screen.className = 'screen';
-    screen.append(...nodes);
-    return screen;
-  }));
-}
-
-// Re-render only when the width changes (rotation, window resize);
-// height-only changes such as a mobile toolbar sliding away just refit.
-let renderedWidth;
-function layout(force = false) {
-  if (force || innerWidth !== renderedWidth) {
-    renderedWidth = innerWidth;
-    renderPage();
-    paginate();
-  }
-  fitToViewport();
-}
-
+// Content is rendered once; after that only the desktop fit reacts to font load and resizes
 function init() {
-  layout(true);
-  document.fonts.ready.then(() => layout(true));
+  renderPage();
+  fitToViewport();
+  document.fonts.ready.then(fitToViewport);
   let frame;
   window.addEventListener('resize', () => {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => layout());
+    frame = requestAnimationFrame(fitToViewport);
   });
 }
 
