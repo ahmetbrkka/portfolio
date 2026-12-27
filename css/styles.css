@@ -503,10 +503,10 @@ strong, b {
         grid-template-columns: 1fr;
     }
 
-    /* Shorter phones get a smaller photo so the intro fits one screen */
+    /* Fixed size: viewport-height units can shift the page as the toolbar slides */
     .portrait {
         grid-row: auto;
-        width: clamp(120px, 22vh, 180px);
+        width: 180px;
     }
 
     /* Keep the name on one line on the narrowest phones */
