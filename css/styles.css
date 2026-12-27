@@ -122,7 +122,6 @@ body {
     width: 100%;
     max-width: 100vw;
     min-height: 100vh;
-    min-height: 100dvh;
     display: grid;
     align-items: center;
 }
@@ -459,10 +458,13 @@ strong, b {
     padding: 0;
 }
 
+/* Static viewport units so pages never resize while the mobile toolbar slides;
+   the extra bottom padding keeps content inside the area visible with the toolbar shown */
 .screen {
     height: 100vh;
-    height: 100dvh;
+    height: 100lvh;
     padding: var(--space-4) var(--margin-page);
+    padding-bottom: calc(var(--space-4) + 100lvh - 100svh);
     display: flex;
     flex-direction: column;
     justify-content: center;

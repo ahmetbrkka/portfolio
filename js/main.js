@@ -119,8 +119,12 @@ function renderPage() {
 // Zoom changes how text reflows, so the scale is found by binary search.
 function fitToViewport() {
   const page = document.querySelector('.page');
+  if (!matchMedia(CONFIG.singleScreenQuery).matches) {
+    // Phones fire resize on every toolbar slide; avoid touching styles needlessly
+    if (page.style.zoom) page.style.zoom = '';
+    return;
+  }
   page.style.zoom = '';
-  if (!matchMedia(CONFIG.singleScreenQuery).matches) return;
 
   const fits = zoom => {
     page.style.zoom = zoom;
